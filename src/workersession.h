@@ -75,6 +75,13 @@ signals:
 
     // Could not ask. A different state to being refused, and an operator will
     // be told the difference by whoever they call.
+    //
+    // Two things reach here and the wording distinguishes them, because they
+    // send an operator to two different people: nothing answered (the network
+    // or the server is down - go and look at the terminal), or the server
+    // answered with an HTTP error (the terminal is fine - report it). Qt
+    // reports both as a reply error, which is how a 500 once read as a dead
+    // network.
     void unreachable(const QString& message);
 
 private slots:

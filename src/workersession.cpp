@@ -190,6 +190,29 @@ void WorkerSession::onLogonReply(QNetworkReply* reply)
         // rejected: a terminal that cannot check is a terminal that cannot
         // know, and letting a revoked worker through is a worse outcome than
         // making somebody wait for the network. Offline means offline.
+        //
+        // But a reply can fail two different ways, and Qt reports both here:
+        // nothing answered, or the server answered with an HTTP error. Those
+        // send an operator to two different people, so they must not read the
+        // same. A terminal with a working connection that said "Terminal
+        // offline" sent somebody to check switches and cables for an
+        // afternoon while the server was throwing a 500 on every sign-on.
+        const QVariant httpStatus =
+                reply->attribute(QNetworkRequest::HttpStatusCodeAttribute);
+        const QByteArray body = reply->readAll();
+
+        if (httpStatus.isValid()) {
+            // The server is there and answering; this terminal's network is
+            // not the thing to go and look at.
+            const int code = httpStatus.toInt();
+            qWarning() << "sign-on: the server returned HTTP" << code
+                       << reply->errorString() << body.left(200);
+            emit unreachable(tr("The server could not sign you on (error %1). "
+                                "The terminal is connected — report this.")
+                                     .arg(code));
+            return;
+        }
+
         qWarning() << "sign-on could not reach the server:" << reply->errorString();
         emit unreachable(tr("Terminal offline — cannot sign on"));
         return;
