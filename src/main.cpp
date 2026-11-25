@@ -31,6 +31,7 @@
 #include "virtualkeyboardpanel.h"
 #include "pagefocusguard.h"
 #include "scadaindicator.h"
+#include "securityindicator.h"
 #include "activitywatch.h"
 #include "lockscreen.h"
 #include "workerkeyreader.h"
@@ -505,6 +506,15 @@ int main(int argc, char** argv)
     QAction* homeAction = toolbar->addAction(QIcon(":/images/home.png"), "");
     QAction* remoteAction = toolbar->addAction(QIcon(":/images/store.svg"), "");
     QAction* backAction = toolbar->addAction(QIcon(":/images/back.png"), "");
+
+    // Whether the page on screen came over HTTPS. There is no address bar, so
+    // this is the only way to see it at the terminal. Smaller than the
+    // buttons, and not one: the bar's other padlock is Sign off.
+    SecurityIndicator* securityIndicator = new SecurityIndicator;
+    securityIndicator->setIconPixels(barIcon * 5 / 8);
+    if (webPageController.page())
+        securityIndicator->watch(webPageController.page());
+    toolbar->addWidget(securityIndicator);
 
     // Spacer
     QWidget* spacer = new QWidget;

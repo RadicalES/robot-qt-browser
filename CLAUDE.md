@@ -51,7 +51,7 @@ src/main.cpp
 ├── QMainWindow
 │   ├── central: [offline banner] [QWebEngineView] [load bar] [keyboard panel]
 │   └── bottom QToolBar (76px, 48px icons, #4d4d4d)
-│       [Home] [Remote] [Back] ──spacer── [WiFi] [LAN] [SCADA] [Keyboard] [Clock] [Info]
+│       [Home] [Remote] [Back] (padlock) ──spacer── [WiFi] [LAN] [SCADA] [Keyboard] [Clock] [Info]
 │
 ├── Controllers (plain QObjects, wired to widget signals)
 │   ├── WebPageController  — loadLocal(), loadRemote(), reload(), goBack()
@@ -62,6 +62,7 @@ src/main.cpp
 └── Widgets (src/)
     ├── digitalclock.h        — header-only QLabel clock
     ├── scadaindicator.h      — SCADA state from /run/robot, robot head icon
+    ├── securityindicator.h   — padlock beside Back: https / http / certificate rejected
     ├── virtualkeyboardpanel.h— hosts the keyboard's InputPanel in a QQuickWidget
     ├── wifidialog.*          — WiFi scan, connect, forget, signal
     ├── landialog.*           — wired link state and IPv4 config

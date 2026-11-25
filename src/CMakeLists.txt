@@ -49,6 +49,7 @@ add_executable(robot-browser
     dialogstyle.h
     pagefocusguard.h
     scadaindicator.h
+    securityindicator.h
     robothead.h
     kioskstyle.h
     virtualkeyboardpanel.h

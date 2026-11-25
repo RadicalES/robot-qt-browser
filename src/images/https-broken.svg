@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+<!-- Chromium rejected the page's certificate (SecurityIndicator): red, with an
+     exclamation mark where the keyhole is. -->
+<path d="M15.5 22V15a8.5 8.5 0 0 1 17 0v7" fill="none" stroke="#e53935" stroke-width="5"/>
+<rect x="8" y="21" width="32" height="24" rx="4" fill="#e53935"/>
+<rect x="22" y="25" width="4" height="11" rx="2" fill="#ffffff"/>
+<circle cx="24" cy="40" r="2.2" fill="#ffffff"/>
+</svg>
