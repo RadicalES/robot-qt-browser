@@ -11,6 +11,8 @@
         <file alias="images/eye-off.svg">images/eye-off.svg</file>
         <file alias="images/robot-head.svg">images/robot-head.svg</file>
         <file alias="images/lock.svg">images/lock.svg</file>
+        <file alias="trust/radsys-root-ca.pem">trust/radsys-root-ca.pem</file>
+        <file alias="trust/radsys-root-ca.sha256">trust/radsys-root-ca.sha256</file>
         <file alias="images/https-secure.svg">images/https-secure.svg</file>
         <file alias="images/https-open.svg">images/https-open.svg</file>
         <file alias="images/https-broken.svg">images/https-broken.svg</file>

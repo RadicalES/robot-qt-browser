@@ -40,6 +40,10 @@ esac
 
 echo "=== Building robot-browser for ${TARGET} ==="
 
+# Step 0: the built-in RadSys root must match its pinned fingerprints, or the
+# package would refuse every sign-on (#23). Checked before a long build.
+"${PROJECT_DIR}/scripts/check-root-ca.sh"
+
 # Step 1: Build the binary
 case "$TARGET" in
     arm64)

@@ -50,6 +50,7 @@ add_executable(robot-browser
     pagefocusguard.h
     scadaindicator.h
     securityindicator.h
+    trust.h
     robothead.h
     kioskstyle.h
     virtualkeyboardpanel.h
@@ -71,6 +72,7 @@ add_executable(robot-browser
     pagezoom.cpp
     settingsdialog.cpp
     workersession.cpp
+    trust.cpp
     lockscreen.cpp
     rebootdialog.cpp
     landialog.cpp

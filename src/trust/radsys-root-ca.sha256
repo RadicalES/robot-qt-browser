@@ -1,0 +1,11 @@
+# SHA-256 fingerprints of the certificates in radsys-root-ca.pem, one per line.
+#
+# The bundle holds every RadSys root this browser trusts for its own server:
+# normally one, two while a root is being rotated. The browser refuses to load
+# the bundle if the two files disagree in any way - a certificate missing from
+# this list, or a fingerprint here with no certificate - and scripts/build-deb.sh
+# refuses to package it. Change both together, from the canonical source
+# (RadicalES/robot-scada-server#344), never one by hand.
+#
+# fingerprint                                                                                       subject
+B9:0D:A7:30:06:54:A7:75:E3:AE:BB:60:BF:84:9C:2B:33:2C:A0:22:1C:F1:99:0F:36:49:18:52:80:E8:CA:BF  RadicalES Root CA 2026

@@ -2,11 +2,14 @@
 #define WORKERSESSION_H
 
 #include <QJsonObject>
+#include <QList>
 #include <QNetworkAccessManager>
+#include <QNetworkRequest>
 #include <QObject>
 #include <QString>
 
 class QNetworkReply;
+class QSslError;
 
 // Signing a worker on and off at this terminal.
 //
@@ -38,6 +41,12 @@ public:
     // Whether this terminal knows where its server is. A terminal that has
     // never been onboarded has no setup.json, and cannot ask anybody anything.
     bool isConfigured() const;
+
+    // Whether that server is reached over HTTPS. Sign-on is HTTPS only (#23):
+    // a terminal whose serverURL is still http:// sends nothing, and says so.
+    // Pages in the web view are not affected - plain HTTP to other servers
+    // keeps working there.
+    bool isSecure() const;
 
     bool isSignedOn() const { return !m_currentKey.isEmpty(); }
     QString currentKey() const { return m_currentKey; }
@@ -87,12 +96,21 @@ signals:
 private slots:
     void onLogonReply(QNetworkReply* reply);
 
+    // Records why a handshake failed, on the reply, for onLogonReply to
+    // report. Never ignores anything: an error not ignored here fails the
+    // request, which is the point.
+    void onSslErrors(QNetworkReply* reply, const QList<QSslError>& errors);
+
 private:
     // Re-read per sign-on rather than cached: a terminal can be re-onboarded
     // while it is running, and the session id in particular changes when the
     // client re-registers with the server.
     QJsonObject setup() const;
     void post(const QJsonObject& payload, bool expectReply);
+
+    // Every request to the server goes through here, so none of them can be
+    // sent without the built-in trust: the RadSys root as the only CA.
+    QNetworkRequest serverRequest(const QString& url, int timeoutMs) const;
 
     QNetworkAccessManager m_network;
     QString m_currentKey;

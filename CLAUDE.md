@@ -79,6 +79,7 @@ src/main.cpp
 - `DialogStyle` — shared dialog sizing (`sheet()`, `widthToScreen()`, `centerOnScreen()`), the colour set, `takeNoFocusExceptFields()` and `closeKeyboard()`.
 - `AppConfig` — reads `/etc/robot-browser/browser.config`; CLI arguments override it.
 - `ScadaIndicator` — polls `/run/robot` (status, last_ok, station, serverURL), the same files robot-scada-client's tray indicator reads. Needs no D-Bus, no socket and not even the client package.
+- `Trust` (`trust.h`) — built-in trust for the terminal's own server. The RadSys root is compiled in as `:/trust/radsys-root-ca.pem` (a bundle; normally one root, two during a rotation), pinned by `radsys-root-ca.sha256` — the browser refuses the bundle and `scripts/check-root-ca.sh` refuses to package it if the two disagree. `serverConfiguration()` makes that root the *only* CA: never the system store, never `/etc/robot/trust/`, never `ignoreSslErrors()`. Used by `WorkerSession`, whose sign-on is HTTPS-only (#23); the web view is unaffected and still loads plain HTTP pages.
 - `PageFocusGuard` — application event filter that reclaims page focus on tap.
 - `UnixSignalNotifier` — SIGINT/SIGTERM to Qt signals for clean shutdown.
 

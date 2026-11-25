@@ -907,6 +907,12 @@ int main(int argc, char** argv)
             // deserves better than a terminal that simply refuses them.
             qWarning() << "security: on, but this terminal has no server -"
                        << "no worker will be able to sign on";
+        } else if (!session->isSecure()) {
+            // Sign-on is HTTPS only (#23), so a server still on http:// is
+            // the same as no server for the lock - said at startup, not first
+            // discovered by a worker at the reader.
+            qWarning() << "security: on, but the server is not https -"
+                       << "no worker will be able to sign on";
         }
     }
 
