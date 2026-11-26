@@ -50,6 +50,7 @@ add_executable(robot-browser
     pagefocusguard.h
     scadaindicator.h
     securityindicator.h
+    certificatedialog.h
     trust.h
     trustsync.h
     robothead.h
@@ -75,6 +76,7 @@ add_executable(robot-browser
     workersession.cpp
     trust.cpp
     trustsync.cpp
+    certificatedialog.cpp
     lockscreen.cpp
     rebootdialog.cpp
     landialog.cpp

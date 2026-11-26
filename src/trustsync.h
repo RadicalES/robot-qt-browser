@@ -56,6 +56,14 @@ struct Result {
 // only.
 Result syncWebView();
 
+// What the last sync left the web view trusting beyond the public roots, for
+// explaining a page's certificate to whoever taps the padlock.
+struct Anchor {
+    QString nickname;        // as it is in ~/.pki/nssdb
+    QSslCertificate cert;
+};
+QList<Anchor> webViewAnchors();
+
 }  // namespace TrustSync
 
 // Notices a new manifest version while the browser runs.

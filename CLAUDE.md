@@ -62,7 +62,8 @@ src/main.cpp
 └── Widgets (src/)
     ├── digitalclock.h        — header-only QLabel clock
     ├── scadaindicator.h      — SCADA state from /run/robot, robot head icon
-    ├── securityindicator.h   — padlock beside Back: https / http / certificate rejected
+    ├── securityindicator.h   — padlock beside Back: https / http / certificate rejected; tappable. A page served by the terminal itself is judged by the servers it calls
+    ├── certificatedialog.*   — what the padlock means: not secure, the certificate, or why it was rejected
     ├── virtualkeyboardpanel.h— hosts the keyboard's InputPanel in a QQuickWidget
     ├── wifidialog.*          — WiFi scan, connect, forget, signal
     ├── landialog.*           — wired link state and IPv4 config

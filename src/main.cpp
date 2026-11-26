@@ -41,6 +41,7 @@
 #include "pagefocusguard.h"
 #include "scadaindicator.h"
 #include "securityindicator.h"
+#include "certificatedialog.h"
 #include "trustsync.h"
 #include "activitywatch.h"
 #include "lockscreen.h"
@@ -971,6 +972,15 @@ static int runBrowser(int& argc, char** argv)
         lanDialog->exec();
         refocusPage();
     });
+    // The padlock explains itself when tapped, as Chrome's does (#22).
+    QObject::connect(securityIndicator, &SecurityIndicator::clicked, &window,
+                     [securityIndicator, &window, refocusPage]() {
+        DialogStyle::closeKeyboard();
+        CertificateDialog dialog(securityIndicator, &window);
+        dialog.exec();
+        refocusPage();
+    });
+
     QObject::connect(infoAction, &QAction::triggered,
                      [infoDialog, refocusPage]() {
         DialogStyle::closeKeyboard();

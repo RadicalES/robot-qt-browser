@@ -275,9 +275,20 @@ bool listDatabase(const Certutil& certutil, QHash<QByteArray, Present>* present,
     return true;
 }
 
+QList<TrustSync::Anchor>& anchors()
+{
+    static QList<TrustSync::Anchor> value;
+    return value;
+}
+
 }  // namespace
 
 namespace TrustSync {
+
+QList<Anchor> webViewAnchors()
+{
+    return anchors();
+}
 
 QString trustDirectory()
 {
@@ -364,6 +375,7 @@ Result syncWebView()
                 qInfo() << "trust: web view: added" << w.nickname;
                 ++result.added;
                 ++result.trusted;
+                anchors().append({w.nickname, w.cert});
             } else {
                 allTrusted = false;
             }
@@ -373,11 +385,13 @@ Result syncWebView()
         const bool trustedForTls = it->trust.section(',', 0, 0).contains('C');
         if (trustedForTls) {
             ++result.trusted;
+            anchors().append({it->nickname, w.cert});
         } else if (it->nickname.startsWith(kPrefix)) {
             // Ours, but its trust was changed by hand. Put it back.
             if (certutil.run({"-M", "-n", it->nickname, "-t", kTrustFlags})) {
                 qInfo() << "trust: web view: re-trusted" << it->nickname;
                 ++result.trusted;
+                anchors().append({it->nickname, w.cert});
             } else {
                 allTrusted = false;
             }
