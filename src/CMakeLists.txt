@@ -51,6 +51,7 @@ add_executable(robot-browser
     scadaindicator.h
     securityindicator.h
     trust.h
+    trustsync.h
     robothead.h
     kioskstyle.h
     virtualkeyboardpanel.h
@@ -73,6 +74,7 @@ add_executable(robot-browser
     settingsdialog.cpp
     workersession.cpp
     trust.cpp
+    trustsync.cpp
     lockscreen.cpp
     rebootdialog.cpp
     landialog.cpp

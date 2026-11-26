@@ -18,6 +18,15 @@
 #include <QDir>
 #include <QDebug>
 
+#include <dirent.h>
+#include <limits.h>
+#include <stdlib.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+#include <string>
+#include <vector>
+
 
 #include "webpagecontroller.h"
 #include "networkcontroller.h"
@@ -32,6 +41,7 @@
 #include "pagefocusguard.h"
 #include "scadaindicator.h"
 #include "securityindicator.h"
+#include "trustsync.h"
 #include "activitywatch.h"
 #include "lockscreen.h"
 #include "workerkeyreader.h"
@@ -50,7 +60,11 @@
 static constexpr int kRows = 4;
 static constexpr qreal kKeyMillimetres = 11.0;
 
-int main(int argc, char** argv)
+// Set when the browser should start again once it has shut down cleanly.
+// See the TrustWatcher below, and main() at the end of the file.
+static bool restartRequested = false;
+
+static int runBrowser(int& argc, char** argv)
 {
     QApplication app(argc, argv);
     // Raise the keyboard on the FIRST tap of an input, not the second.
@@ -310,6 +324,11 @@ int main(int argc, char** argv)
     NetworkController networkController(config.wifi() != AppConfig::Off,
                                         config.lan() != AppConfig::Off);
     SystemController systemController;
+
+    // Trust for the web view, before anything creates a QWebEngineProfile:
+    // Chromium reads ~/.pki/nssdb once, when it starts, and never again.
+    const TrustSync::Result trustSync = TrustSync::syncWebView();
+
     WebPageController webPageController;
     webPageController.init(localUrl, remoteUrl, &debugSvr);
 
@@ -885,6 +904,30 @@ int main(int argc, char** argv)
         }
     });
 
+    // New trust from the server: applied by starting again, because Chromium
+    // reads it only at startup - and only when nobody is using the terminal.
+    // Locked is the obvious moment. Otherwise nobody may be signed on (an Open
+    // terminal never has anybody) and nobody may have touched it for a while;
+    // a terminal somebody is working at is never restarted under them.
+    {
+        InputIdleClock* inputClock = new InputIdleClock(&app);
+        app.installEventFilter(inputClock);
+
+        static constexpr qint64 kIdleBeforeRestartMs = 10 * 60 * 1000;
+        TrustWatcher* trustWatcher = new TrustWatcher(trustSync.manifestVersion, &app);
+        trustWatcher->setRestartCheck([lockScreen, session, inputClock]() {
+            if (lockScreen->isVisible())
+                return true;
+            return !session->isSignedOn() && inputClock->idleMs() >= kIdleBeforeRestartMs;
+        });
+        QObject::connect(trustWatcher, &TrustWatcher::restartWanted, &app,
+                         [&app](const QString& version) {
+            qInfo() << "trust: restarting to apply manifest version" << version;
+            restartRequested = true;
+            app.quit();
+        });
+    }
+
     if (locksEnabled) {
         QObject::connect(idleTimer, &QTimer::timeout, &app, [setLocked]() {
             qInfo() << "locking: idle";
@@ -1271,4 +1314,77 @@ int main(int argc, char** argv)
     }
 
     return app.exec();
+}
+
+// The binary itself, not /proc/self/exe: exec'd through that link the process
+// is named "exe", and nothing finds it by name any more. After a package
+// upgrade the link reads "/usr/bin/robot-browser (deleted)", and the new
+// binary at the same path is the right one to start.
+static std::string selfPath()
+{
+    char buf[PATH_MAX];
+    const ssize_t n = readlink("/proc/self/exe", buf, sizeof(buf) - 1);
+    if (n <= 0)
+        return "/proc/self/exe";
+    std::string path(buf, size_t(n));
+    const std::string deleted = " (deleted)";
+    if (path.size() > deleted.size()
+            && path.compare(path.size() - deleted.size(), deleted.size(), deleted) == 0)
+        path.erase(path.size() - deleted.size());
+    return path;
+}
+
+static void restartInPlace(char** argv)
+{
+    fflush(stdout);
+    fflush(stderr);
+
+    // Chromium's zygotes are children of this process and leave when their
+    // socket to it closes. exec keeps every descriptor without CLOEXEC open,
+    // so without this they would outlive the restart - three more of them
+    // every time. Closed, and waited for, so the new image starts with no
+    // children it does not know about.
+    std::vector<int> fds;
+    if (DIR* dir = opendir("/proc/self/fd")) {
+        while (dirent* entry = readdir(dir)) {
+            const int fd = atoi(entry->d_name);
+            if (fd > 2 && fd != dirfd(dir))
+                fds.push_back(fd);
+        }
+        closedir(dir);
+    }
+    for (int fd : fds)
+        close(fd);
+
+    for (int waited = 0; waited < 3000; waited += 50) {
+        const pid_t pid = waitpid(-1, nullptr, WNOHANG);
+        if (pid < 0)
+            break;            // ECHILD: none left
+        if (pid == 0)
+            usleep(50 * 1000);
+    }
+
+    const std::string path = selfPath();
+    execv(path.c_str(), argv);
+}
+
+int main(int argc, char** argv)
+{
+    // QApplication takes the arguments it understands out of argv; a restart
+    // must start with what the launcher gave, not what was left.
+    std::vector<char*> original(argv, argv + argc);
+    original.push_back(nullptr);
+
+    const int rc = runBrowser(argc, argv);
+    if (!restartRequested)
+        return rc;
+
+    // Started again in place, not as a new process: same PID, same parent,
+    // same environment. None of the launchers restart the browser when it
+    // exits - they exec it once - so exiting and hoping would leave a blank
+    // screen. Everything above has shut down by now: the page, the profile
+    // and its cookies, and the worker session.
+    restartInPlace(original.data());
+    perror("robot-browser: restart failed");
+    return rc;
 }

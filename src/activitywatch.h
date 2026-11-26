@@ -1,6 +1,7 @@
 #ifndef ACTIVITYWATCH_H
 #define ACTIVITYWATCH_H
 
+#include <QElapsedTimer>
 #include <QEvent>
 #include <QObject>
 #include <QTimer>
@@ -54,6 +55,44 @@ protected:
 private:
     QTimer* m_idleTimer;
     QWidget* m_lockScreen;
+};
+
+// How long since anybody touched the terminal, whether or not locking is on.
+//
+// ActivityWatch only exists while security is on, and drives a timer rather
+// than answering a question. Restarting the browser for new trust (#22) needs
+// the answer on an Open terminal too: nobody is signed on there, so "has
+// anybody touched it lately" is the only sign that somebody is working.
+class InputIdleClock : public QObject {
+    Q_OBJECT
+public:
+    explicit InputIdleClock(QObject* parent = nullptr) : QObject(parent) { m_since.start(); }
+
+    qint64 idleMs() const { return m_since.elapsed(); }
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        switch (event->type()) {
+        case QEvent::MouseButtonPress:
+        case QEvent::MouseButtonRelease:
+        case QEvent::MouseMove:
+        case QEvent::Wheel:
+        case QEvent::KeyPress:
+        case QEvent::KeyRelease:
+        case QEvent::TouchBegin:
+        case QEvent::TouchUpdate:
+        case QEvent::TouchEnd:
+            m_since.restart();
+            break;
+        default:
+            break;
+        }
+        return QObject::eventFilter(watched, event);
+    }
+
+private:
+    QElapsedTimer m_since;
 };
 
 #endif
