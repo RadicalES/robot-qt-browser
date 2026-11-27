@@ -74,8 +74,25 @@ public:
     QString remoteUrl() const { return m_remoteUrl; }
     QString localUrl() const { return m_localUrl; }
 
+    // Whether this terminal has a local page at all. WB_LOCAL_URL=off,
+    // --local=off or a local_url argument of "off" turns it off, and with it
+    // the Home button. Off in the config file wins over a local_url argument:
+    // the kiosk launchers pass one on every start, so otherwise the setting
+    // could never take effect on a terminal.
+    bool localEnabled() const { return !m_localDisabled; }
+    void disableLocal() { m_localDisabled = true; }
+    static bool isOff(const QString& value) { return value.trimmed().compare("off", Qt::CaseInsensitive) == 0; }
+
     void setRemoteUrl(const QString& url) { m_remoteUrl = url; m_remoteUrlSet = true; }
-    void setLocalUrl(const QString& url) { m_localUrl = url; m_localUrlSet = true; }
+    void setLocalUrl(const QString& url)
+    {
+        if (isOff(url)) {
+            m_localDisabled = true;
+            return;
+        }
+        m_localUrl = url;
+        m_localUrlSet = true;
+    }
 
     static QString defaultPath() { return "/etc/robot-browser/browser.config"; }
     static QString describe(Availability value);
@@ -85,6 +102,7 @@ private:
 
     bool m_remoteUrlSet = false;
     bool m_localUrlSet = false;
+    bool m_localDisabled = false;
     Availability m_wifi;
     Availability m_lan;
     QString m_profileName;

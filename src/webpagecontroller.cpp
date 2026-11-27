@@ -117,6 +117,8 @@ void WebPageController::setUrls(const QUrl& localUrl, const QUrl& remoteUrl)
 
 void WebPageController::loadLocal()
 {
+    if (m_localUrl.isEmpty())
+        return;     // WB_LOCAL_URL=off: this terminal has no local page
     if (m_page->url().isValid() && m_page->url() == m_localUrl) {
         m_page->triggerAction(QWebEnginePage::Reload);
         return;

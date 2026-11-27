@@ -95,7 +95,7 @@ static int runBrowser(int& argc, char** argv)
     // it holds as arguments, without this needing to know that layer exists.
     //
     //   robot-browser [--profile=kiosk|t430|t440|desktop] [--config=PATH]
-    //                 [--wifi=auto|on|off] [--lan=...]
+    //                 [--wifi=auto|on|off] [--lan=...] [--local=off]
     //                 [--windowed[=WxH]] [--no-toolbar] [remote_url] [local_url]
     AppConfig config;
     QStringList positional;
@@ -310,7 +310,8 @@ static int runBrowser(int& argc, char** argv)
         config.setLocalUrl(positional.at(1));
 
     const QUrl remoteUrl(config.remoteUrl());
-    const QUrl localUrl(config.localUrl());
+    // No local page means no Home button, and nothing that could load one.
+    const QUrl localUrl = config.localEnabled() ? QUrl(config.localUrl()) : QUrl();
 
     // Unix signal handling for systemd
     UnixSignalNotifier::instance()->installSignalHandler(SIGINT);
@@ -523,7 +524,8 @@ static int runBrowser(int& argc, char** argv)
     window.addToolBar(Qt::BottomToolBarArea, toolbar);
 
     // Navigation buttons
-    QAction* homeAction = toolbar->addAction(QIcon(":/images/home.png"), "");
+    QAction* homeAction = config.localEnabled()
+            ? toolbar->addAction(QIcon(":/images/home.png"), "") : nullptr;
     QAction* remoteAction = toolbar->addAction(QIcon(":/images/store.svg"), "");
     QAction* backAction = toolbar->addAction(QIcon(":/images/back.png"), "");
 
@@ -696,7 +698,7 @@ static int runBrowser(int& argc, char** argv)
 
             config.setRemoteUrl(dialog.remoteUrl());
             config.setLocalUrl(dialog.localUrl());
-            webPageController.setUrls(QUrl(config.localUrl()),
+            webPageController.setUrls(config.localEnabled() ? QUrl(config.localUrl()) : QUrl(),
                                       QUrl(config.remoteUrl()));
             // Straight to the new remote page: the reason to change these is
             // to look at what they point at.
@@ -707,8 +709,9 @@ static int runBrowser(int& argc, char** argv)
     }
 
     // Connect toolbar actions to controllers
-    QObject::connect(homeAction, &QAction::triggered,
-                     &webPageController, &WebPageController::loadLocal);
+    if (homeAction)
+        QObject::connect(homeAction, &QAction::triggered,
+                         &webPageController, &WebPageController::loadLocal);
     QObject::connect(remoteAction, &QAction::triggered,
                      &webPageController, &WebPageController::loadRemote);
     QObject::connect(backAction, &QAction::triggered,

@@ -79,7 +79,9 @@ void AppConfig::loadFile(const QString& path)
             continue;
         }
         if (key == "WB_LOCAL_URL") {
-            if (!value.isEmpty()) {
+            if (isOff(value)) {
+                m_localDisabled = true;
+            } else if (!value.isEmpty()) {
                 m_localUrl = value;
                 m_localUrlSet = true;
             }
@@ -135,7 +137,7 @@ void AppConfig::loadFile(const QString& path)
 
     qInfo().noquote() << QString("AppConfig: %1 — wifi=%2 lan=%3 remote=%4 local=%5")
                              .arg(path, describe(m_wifi), describe(m_lan),
-                                  m_remoteUrl, m_localUrl);
+                                  m_remoteUrl, m_localDisabled ? QString("off") : m_localUrl);
 }
 
 void AppConfig::applyArgument(const QString& argument)
@@ -157,6 +159,14 @@ void AppConfig::applyArgument(const QString& argument)
         else
             qWarning("--zoom=%s ignored; wanted a number between %.1f and %.1f",
                      qPrintable(parts.at(1)), kMinZoom, kMaxZoom);
+        return;
+    }
+
+    if (name == "--local") {
+        if (isOff(parts.at(1)))
+            m_localDisabled = true;
+        else
+            qWarning() << "AppConfig: --local only takes off:" << argument;
         return;
     }
 

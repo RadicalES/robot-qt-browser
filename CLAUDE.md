@@ -93,7 +93,7 @@ src/main.cpp
 
 ```sh
 WB_REMOTE_URL=...     # [Remote] button and the landing page
-WB_LOCAL_URL=...      # [Home] button — the local web UI
+WB_LOCAL_URL=...      # [Home] button — the local web UI; off removes the button (beats the launcher's argument)
 NETWORK_WIFI=on       # auto | on | off
 NETWORK_LAN=off       # auto | on | off
 ```
