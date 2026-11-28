@@ -80,6 +80,11 @@ public:
     // the kiosk launchers pass one on every start, so otherwise the setting
     // could never take effect on a terminal.
     bool localEnabled() const { return !m_localDisabled; }
+
+    // Whether tapping a field on the page raises the on-screen keyboard by
+    // itself. WB_KEYBOARD_POPUP=off or --keyboard-popup=off: only the
+    // Keyboard button does. Like the local page, off anywhere wins.
+    bool keyboardPopup() const { return !m_keyboardPopupOff; }
     void disableLocal() { m_localDisabled = true; }
     static bool isOff(const QString& value) { return value.trimmed().compare("off", Qt::CaseInsensitive) == 0; }
 
@@ -103,6 +108,7 @@ private:
     bool m_remoteUrlSet = false;
     bool m_localUrlSet = false;
     bool m_localDisabled = false;
+    bool m_keyboardPopupOff = false;
     Availability m_wifi;
     Availability m_lan;
     QString m_profileName;

@@ -99,6 +99,13 @@ public:
 
     // Not isVisible(): the widget is always visible and collapses to zero
     // height instead, so widget visibility says nothing about the keyboard.
+    // Whether focusing a field raises the keyboard by itself. See the QML.
+    void setAutoShow(bool autoShow)
+    {
+        if (QQuickItem* root = rootObject())
+            root->setProperty("autoShow", autoShow);
+    }
+
     bool isShowing() const
     {
         const QQuickItem* root = rootObject();

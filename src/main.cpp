@@ -96,6 +96,7 @@ static int runBrowser(int& argc, char** argv)
     //
     //   robot-browser [--profile=kiosk|t430|t440|desktop] [--config=PATH]
     //                 [--wifi=auto|on|off] [--lan=...] [--local=off]
+    //                 [--keyboard-popup=off]
     //                 [--windowed[=WxH]] [--no-toolbar] [remote_url] [local_url]
     AppConfig config;
     QStringList positional;
@@ -312,6 +313,12 @@ static int runBrowser(int& argc, char** argv)
     const QUrl remoteUrl(config.remoteUrl());
     // No local page means no Home button, and nothing that could load one.
     const QUrl localUrl = config.localEnabled() ? QUrl(config.localUrl()) : QUrl();
+    // The AppConfig line above is the file alone; this is what the command
+    // line made of it, which is what a terminal actually runs.
+    qInfo().noquote() << QString("pages: remote=%1 local=%2 keyboard-popup=%3")
+                             .arg(remoteUrl.toString(),
+                                  config.localEnabled() ? localUrl.toString() : QString("off"),
+                                  config.keyboardPopup() ? QString("on") : QString("off"));
 
     // Unix signal handling for systemd
     UnixSignalNotifier::instance()->installSignalHandler(SIGINT);
@@ -492,6 +499,23 @@ static int runBrowser(int& argc, char** argv)
             centralLayout->addWidget(keyboard, 0, Qt::AlignHCenter);
     }
 
+    // WB_KEYBOARD_POPUP=off: a field on the PAGE does not raise the keyboard;
+    // the Keyboard button does. Only the page - a dialog's field (a WiFi
+    // password) and the lock screen's code field still raise it, because a
+    // modal dialog leaves no Keyboard button to reach.
+    //
+    // Decided as focus moves rather than once: the page's focus proxy is a
+    // child of the view, and anything outside the view is a native field.
+    if (keyboard && !config.keyboardPopup()) {
+        QWebEngineView* view = webPageController.webView();
+        QObject::connect(&app, &QApplication::focusChanged, keyboard,
+                         [keyboard, view](QWidget*, QWidget* now) {
+            const bool inPage = view && now && (now == view || view->isAncestorOf(now));
+            keyboard->setAutoShow(!inPage);
+        });
+        keyboard->setAutoShow(false);   // the page has focus at startup
+    }
+
     window.setCentralWidget(central);
 
     // Bottom toolbar. Sized for finger use on a touch-only terminal: 44px
@@ -523,20 +547,21 @@ static int runBrowser(int& argc, char** argv)
         .arg(px(2)).arg(px(3)).arg(px(54)));
     window.addToolBar(Qt::BottomToolBarArea, toolbar);
 
+    // Whether the page on screen came over HTTPS. There is no address bar, so
+    // this is the only way to see it at the terminal. The same size as the
+    // buttons, so it reads as a tap target. First on the bar, where a
+    // browser's address bar puts its padlock.
+    SecurityIndicator* securityIndicator = new SecurityIndicator;
+    securityIndicator->setIconPixels(barIcon);
+    if (webPageController.page())
+        securityIndicator->watch(webPageController.page());
+    toolbar->addWidget(securityIndicator);
+
     // Navigation buttons
     QAction* homeAction = config.localEnabled()
             ? toolbar->addAction(QIcon(":/images/home.png"), "") : nullptr;
     QAction* remoteAction = toolbar->addAction(QIcon(":/images/store.svg"), "");
     QAction* backAction = toolbar->addAction(QIcon(":/images/back.png"), "");
-
-    // Whether the page on screen came over HTTPS. There is no address bar, so
-    // this is the only way to see it at the terminal. Smaller than the
-    // buttons, and not one: the bar's other padlock is Sign off.
-    SecurityIndicator* securityIndicator = new SecurityIndicator;
-    securityIndicator->setIconPixels(barIcon * 5 / 8);
-    if (webPageController.page())
-        securityIndicator->watch(webPageController.page());
-    toolbar->addWidget(securityIndicator);
 
     // Spacer
     QWidget* spacer = new QWidget;

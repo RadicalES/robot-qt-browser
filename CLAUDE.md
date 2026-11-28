@@ -51,7 +51,7 @@ src/main.cpp
 ├── QMainWindow
 │   ├── central: [offline banner] [QWebEngineView] [load bar] [keyboard panel]
 │   └── bottom QToolBar (76px, 48px icons, #4d4d4d)
-│       [Home] [Remote] [Back] (padlock) ──spacer── [WiFi] [LAN] [SCADA] [Keyboard] [Clock] [Info]
+│       (padlock) [Home] [Remote] [Back] ──spacer── [WiFi] [LAN] [SCADA] [Keyboard] [Clock] [Info]
 │
 ├── Controllers (plain QObjects, wired to widget signals)
 │   ├── WebPageController  — loadLocal(), loadRemote(), reload(), goBack()
@@ -62,7 +62,7 @@ src/main.cpp
 └── Widgets (src/)
     ├── digitalclock.h        — header-only QLabel clock
     ├── scadaindicator.h      — SCADA state from /run/robot, robot head icon
-    ├── securityindicator.h   — padlock beside Back: https / http / certificate rejected; tappable. A page served by the terminal itself is judged by the servers it calls
+    ├── securityindicator.h   — padlock at the left end of the bar: https / http / certificate rejected; tappable. A page served by the terminal itself is judged by the servers it calls
     ├── certificatedialog.*   — what the padlock means: not secure, the certificate, or why it was rejected
     ├── virtualkeyboardpanel.h— hosts the keyboard's InputPanel in a QQuickWidget
     ├── wifidialog.*          — WiFi scan, connect, forget, signal
@@ -94,6 +94,7 @@ src/main.cpp
 ```sh
 WB_REMOTE_URL=...     # [Remote] button and the landing page
 WB_LOCAL_URL=...      # [Home] button — the local web UI; off removes the button (beats the launcher's argument)
+WB_KEYBOARD_POPUP=on  # off: a field on the page doesn't raise the keyboard; the Keyboard button does
 NETWORK_WIFI=on       # auto | on | off
 NETWORK_LAN=off       # auto | on | off
 ```

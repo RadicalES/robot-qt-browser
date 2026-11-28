@@ -19,7 +19,11 @@ Item {
     id: root
 
     // Mirrored to C++ so the widget can show/hide itself in the layout.
-    property bool keyboardActive: inputPanel.active || forceVisible
+    property bool keyboardActive: (inputPanel.active && autoShow) || forceVisible
+
+    // False: a tapped field does not raise the keyboard by itself; only the
+    // toolbar's Keyboard button (forceVisible) does. WB_KEYBOARD_POPUP=off.
+    property bool autoShow: true
 
     // Set from the toolbar's keyboard button. Shows the panel even when the
     // input context has not activated it — the manual override for when the
@@ -48,7 +52,7 @@ Item {
     // updating, and the keyboard then came back with no height at all even
     // though the input method had asked for it.
     width: 800
-    height: (inputPanel.active || forceVisible) ? inputPanel.height : 0
+    height: keyboardActive ? inputPanel.height : 0
 
     Component.onCompleted: {
         // The T420 terminal's keyboard: red lettering on dark keys. Shipped in
@@ -62,7 +66,7 @@ Item {
         id: inputPanel
         width: root.width
         anchors.bottom: parent.bottom
-        visible: active || root.forceVisible
+        visible: root.keyboardActive
 
         // Stretch the key rows to a usable height. keyboardDesignHeight is the
         // reference the style scales against, so lowering it relative to the

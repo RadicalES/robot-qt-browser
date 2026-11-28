@@ -88,6 +88,14 @@ void AppConfig::loadFile(const QString& path)
             continue;
         }
 
+        if (key == "WB_KEYBOARD_POPUP") {
+            if (isOff(value))
+                m_keyboardPopupOff = true;
+            else if (value.compare("on", Qt::CaseInsensitive) != 0 && !value.isEmpty())
+                qWarning() << "AppConfig: WB_KEYBOARD_POPUP wants on or off:" << value;
+            continue;
+        }
+
         // --- security ---------------------------------------------------
         //
         // Whether a terminal locks is normally the server's decision, carried
@@ -159,6 +167,14 @@ void AppConfig::applyArgument(const QString& argument)
         else
             qWarning("--zoom=%s ignored; wanted a number between %.1f and %.1f",
                      qPrintable(parts.at(1)), kMinZoom, kMaxZoom);
+        return;
+    }
+
+    if (name == "--keyboard-popup") {
+        if (isOff(parts.at(1)))
+            m_keyboardPopupOff = true;
+        else
+            qWarning() << "AppConfig: --keyboard-popup only takes off:" << argument;
         return;
     }
 

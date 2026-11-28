@@ -29,7 +29,8 @@ signals:
     void requested(const QUrl& url);
 };
 
-// Whether the page on screen came over HTTPS: a padlock beside Back.
+// Whether the page on screen came over HTTPS: a padlock at the left end of
+// the bar, before Home.
 //
 // The browser has no address bar, so without this nobody standing at a
 // terminal can tell whether the transaction page is the https:// one the
@@ -37,10 +38,11 @@ signals:
 //
 // Tapping it explains the state, the way Chrome's padlock does: what is not
 // secure about a plain page, whose certificate a secure page has, and why a
-// rejected one was rejected (CertificateDialog). It still has no button
-// chrome, and is smaller and coloured, because the toolbar already has a
-// padlock that *locks*: Sign off and lock. This one only reports, and sits
-// with the navigation buttons because it describes the page they navigate.
+// rejected one was rejected (CertificateDialog). It is the size of a button,
+// but coloured, because the toolbar already has a padlock that *locks*: Sign
+// off and lock. This one only reports, and sits
+// first, where a browser's address bar puts its padlock, beside the buttons
+// that navigate the page it describes.
 //
 //   Secure  green, closed   https:// and the page loaded
 //   Open    grey, open      anything else: http://, a load that failed, a blank
@@ -79,7 +81,7 @@ public:
     void setIconPixels(int pixels)
     {
         m_pixels = pixels;
-        setFixedWidth(pixels + pixels / 3);
+        setFixedWidth(pixels + pixels / 8);   // a button: icon plus its padding
         apply();
     }
 
