@@ -105,27 +105,25 @@ write(os.path.join(product_dir, version, "manifest.json"), entry)
 # Read back rather than appended to, and that includes the entry just written:
 # the list then says what is on the CDN rather than what somebody remembered to
 # add, and a version removed from the tree disappears from it too.
+#
+# The product names its folders and nothing more - a version's date and status
+# live in that version's own manifest, and the catalogue check refuses a parent
+# that repeats them. latest is the newest stable one.
 versions = []
-for name in sorted(os.listdir(product_dir)):
+for name in os.listdir(product_dir):
     manifest = os.path.join(product_dir, name, "manifest.json")
-    if not os.path.isfile(manifest):
-        continue
-    detail = load(manifest)
-    versions.append({
-        "version": detail["version"],
-        "released": detail["released"],
-        "status": detail.get("status", "stable"),
-        "path": f"{name}/manifest.json",
-    })
+    if os.path.isfile(manifest):
+        versions.append((name, load(manifest).get("status", "stable")))
 
-def order(v):
-    return [int(part) if part.isdigit() else part for part in v["version"].split(".")]
+def order(name):
+    return [int(part) if part.isdigit() else part for part in name.split(".")]
 
-versions.sort(key=order, reverse=True)
+versions.sort(key=lambda v: order(v[0]), reverse=True)
+stable = [name for name, status in versions if status == "stable"]
 
 product = load(os.path.join(project, "product", "product.json"))
-product["latest"] = versions[0]["version"] if versions else version
-product["versions"] = versions
+product["latest"] = stable[0] if stable else version
+product["folders"] = [name for name, _ in versions]
 write(os.path.join(product_dir, "manifest.json"), product)
 
 print("  latest is", product["latest"])
