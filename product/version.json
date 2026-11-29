@@ -8,10 +8,10 @@
     "Mark a terminal secure on the server and it asks who is there before showing anything. A worker presents a card, scans a badge or keys their code; the terminal checks with the server, opens their session, and closes it the moment the terminal is left alone. Signing off is not something anyone has to remember."
   ],
   "highlights": [
-    "An operator sets the text size at the terminal, in Info, with the page resizing as they press",
-    "The size is remembered per terminal and re-applied after every load, so it survives Home, Remote, a reload and a restart",
-    "WB_PAGE_ZOOM sets the size a deployment starts at, for a fleet that already knows its panels",
-    "Dialog buttons and their labels fit an 800x480 panel instead of keeping desktop padding"
+    "A padlock at the left of the toolbar shows whether the page came over HTTPS; tap it for the server's certificate, or for why it was rejected",
+    "The web view trusts your RadSys server and any certificates the SCADA client delivers, with no change to the system store",
+    "Worker sign-on is HTTPS only, trusting only the built-in RadSys root",
+    "The Home button and the keyboard's automatic popup can each be switched off per terminal"
   ],
   "os": [
     "Debian 12 (bookworm)"
@@ -45,6 +45,10 @@
     {
       "title": "Sign-on by card, badge or code",
       "detail": "RFID cards, scanned barcodes and keypad codes all reach the same check against your SCADA server."
+    },
+    {
+      "title": "Shows when a page is secure",
+      "detail": "A padlock on the toolbar: green for a verified HTTPS page, grey for plain HTTP, red for a rejected certificate. Certificates delivered by the server are trusted automatically."
     },
     {
       "title": "Locks itself, signs them off",
