@@ -4,6 +4,35 @@ All notable changes to robot-browser are documented in this file.
 
 ---
 
+## [3.6.20] - 2026-11-29
+
+### Added
+
+- **A padlock says whether the page came over HTTPS (#22).** At the left end
+  of the bar, the size of a button: green for a verified https:// page, grey
+  for plain HTTP, red when Chromium rejected the certificate. A page served by
+  the terminal itself (the device web app) is judged by the servers it calls.
+  Tapping it shows the server, its certificate and what trusts it, or why it
+  was rejected.
+- **The web view trusts the RadSys root and delivered certificates (#22).**
+  At startup the built-in roots and the entries of
+  `/etc/robot/trust/manifest.json` are imported into the browser's NSS
+  database; a new manifest version restarts the browser once it is idle.
+  New dependency: `libnss3-tools`.
+- **`WB_LOCAL_URL=off`** (or `--local=off`) removes the Home button; off in
+  browser.config beats the launcher's argument.
+- **`WB_KEYBOARD_POPUP=off`** (or `--keyboard-popup=off`): a field on the page
+  no longer raises the keyboard; the Keyboard button does.
+
+### Changed
+
+- **Sign-on is HTTPS only (#23)**, trusting only the built-in RadSys root. An
+  http:// serverURL is refused, and a TLS failure says why.
+- **A server answering with an error is no longer called an offline
+  terminal.** The lock screen says the terminal is connected and logs the
+  status and body.
+
+
 ## [3.6.7] - 2026-08-27
 
 ### Fixed

@@ -1,3 +1,18 @@
+robot-browser (3.6.20-1) bookworm; urgency=medium
+
+  * Padlock at the left of the bar: green for a verified https page, grey for
+    plain HTTP, red for a rejected certificate. A page from the terminal is
+    judged by the servers it calls. Tap it for the certificate (#22).
+  * The web view trusts the RadSys root and the certificates delivered in
+    /etc/robot/trust/manifest.json, imported into NSS at startup (#22).
+    Depends on libnss3-tools.
+  * Sign-on is HTTPS only, trusting only the built-in root (#23).
+  * WB_LOCAL_URL=off removes the Home button; WB_KEYBOARD_POPUP=off stops a
+    field on the page raising the keyboard.
+  * A server that answers with an error is no longer reported as offline.
+
+ -- Jan Zwiegers <jan@radsys.io>  Sun, 29 Nov 2026 12:00:00 +0200
+
 robot-browser (3.6.11-1) bookworm; urgency=medium
 
   * The System Information dialog names radsys.io. It carries the contact
