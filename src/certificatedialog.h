@@ -26,6 +26,12 @@ public:
     explicit CertificateDialog(const SecurityIndicator* indicator, QWidget* parent = nullptr);
     ~CertificateDialog() override;
 
+    // Why a certificate was rejected, in one sentence of rich text - shared
+    // with CertificateErrorPage so the page and the popup say the same thing.
+    static QString reason(const SecurityIndicator::Rejection& rejection);
+    // Chromium's NET::ERR_CERT_ name for the error type.
+    static QString netError(int type);
+
 private:
     void fetchChain(const QUrl& url);
     void showChain(const QList<QSslCertificate>& chain, const QString& trustedBy);

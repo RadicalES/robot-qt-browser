@@ -41,6 +41,7 @@
 #include "pagefocusguard.h"
 #include "scadaindicator.h"
 #include "securityindicator.h"
+#include "certificateerrorpage.h"
 #include "certificatedialog.h"
 #include "trustsync.h"
 #include "activitywatch.h"
@@ -556,6 +557,18 @@ static int runBrowser(int& argc, char** argv)
     if (webPageController.page())
         securityIndicator->watch(webPageController.page());
     toolbar->addWidget(securityIndicator);
+
+    // When the page's own certificate is rejected, the page area says so in
+    // words instead of Chromium's error page (#22). Details is the padlock's
+    // popup; Try again reloads.
+    CertificateErrorPage* certificateErrorPage =
+            new CertificateErrorPage(webPageController.webView(), securityIndicator);
+    if (webPageController.page())
+        certificateErrorPage->watch(webPageController.page());
+    QObject::connect(certificateErrorPage, &CertificateErrorPage::details,
+                     securityIndicator, &SecurityIndicator::clicked);
+    QObject::connect(certificateErrorPage, &CertificateErrorPage::retry,
+                     &webPageController, &WebPageController::reload);
 
     // Navigation buttons
     QAction* homeAction = config.localEnabled()

@@ -64,11 +64,12 @@ src/main.cpp
     ├── scadaindicator.h      — SCADA state from /run/robot, robot head icon
     ├── securityindicator.h   — padlock at the left end of the bar: https / http / certificate rejected; tappable. A page served by the terminal itself is judged by the servers it calls
     ├── certificatedialog.*   — what the padlock means: not secure, the certificate, or why it was rejected
+    ├── certificateerrorpage.*— covers the view when the page's own certificate is rejected: why, Details, Try again
     ├── virtualkeyboardpanel.h— hosts the keyboard's InputPanel in a QQuickWidget
     ├── wifidialog.*          — WiFi scan, connect, forget, signal
     ├── landialog.*           — wired link state and IPv4 config
     ├── ipconfigdialog.*      — shared DHCP/static editor
-    ├── infodialog.*          — system info, reset defaults, reboot
+    ├── infodialog.*          — system info, clock state, reset defaults, reboot
     └── rebootdialog.*        — reboot confirmation
 ```
 

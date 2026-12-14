@@ -94,8 +94,10 @@ QString certificateTable(const QSslCertificate& c, const QString& trustedBy = {}
     return html;
 }
 
+}  // namespace
+
 // Chromium's name for the error, as Chrome shows it.
-QString netError(int type)
+QString CertificateDialog::netError(int type)
 {
     switch (type) {
     case -200: return "NET::ERR_CERT_COMMON_NAME_INVALID";
@@ -113,7 +115,7 @@ QString netError(int type)
 }
 
 // Why it was rejected, in one sentence.
-QString reason(const SecurityIndicator::Rejection& r)
+QString CertificateDialog::reason(const SecurityIndicator::Rejection& r)
 {
     const QSslCertificate leaf = r.chain.isEmpty() ? QSslCertificate() : r.chain.first();
     const QDateTime now = QDateTime::currentDateTimeUtc();
@@ -149,8 +151,6 @@ QString reason(const SecurityIndicator::Rejection& r)
         return esc(r.description);
     }
 }
-
-}  // namespace
 
 CertificateDialog::CertificateDialog(const SecurityIndicator* indicator, QWidget* parent)
     : QDialog(parent)

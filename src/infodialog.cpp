@@ -13,8 +13,11 @@
 
 #include "pagezoom.h"
 
+#include <QShowEvent>
+
 InfoDialog::InfoDialog(SystemController* sysCtrl, QWidget* parent)
     : QDialog(parent)
+    , m_sys(sysCtrl)
 {
     setWindowTitle("System Info");
     setStyleSheet("QDialog { background-color: #f0f0f0; }" + DialogStyle::sheet());
@@ -54,6 +57,15 @@ InfoDialog::InfoDialog(SystemController* sysCtrl, QWidget* parent)
     infoText->setWordWrap(true);
     infoText->setTextInteractionFlags(Qt::TextSelectableByMouse);
     layout->addWidget(infoText);
+
+    // The clock gets its own line, outside the monospace box, because it is
+    // the one thing here that can be wrong - and when it is, no secure page
+    // loads and the certificate looks like the fault (#22).
+    m_clock = new QLabel;
+    m_clock->setWordWrap(true);
+    m_clock->setTextFormat(Qt::RichText);
+    layout->addWidget(m_clock);
+    showClock();
 
     // Who to call. A terminal in a packhouse is a long way from whoever
     // supports it, and this dialog is the one place an operator already goes
@@ -188,4 +200,22 @@ void InfoDialog::setSystemActionsVisible(bool visible)
 {
     m_resetBtn->setVisible(visible);
     m_rebootBtn->setVisible(visible);
+}
+
+void InfoDialog::showEvent(QShowEvent* event)
+{
+    showClock();
+    QDialog::showEvent(event);
+}
+
+void InfoDialog::showClock()
+{
+    const SystemController::Clock c = m_sys->clock();
+    const char* colour = c.state == SystemController::Clock::NotSet ? "#c62828"
+                       : c.state == SystemController::Clock::Unsynchronised ? "#b26a00"
+                                                                             : "#2e7d32";
+    m_clock->setText(QString("<span style='color:#555'>Clock</span>&nbsp;&nbsp;"
+                             "<span style='color:%1; font-weight:600'>%2</span>")
+                         .arg(colour, c.text.toHtmlEscaped()));
+    m_clock->setStyleSheet(QString("font-size: %1px;").arg(DialogStyle::px(19)));
 }

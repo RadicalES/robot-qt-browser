@@ -39,7 +39,16 @@ public:
     // size nobody can judge.
     void addZoomRow(qreal current, const std::function<void(qreal)>& apply);
 
+protected:
+    // The clock is read again each time the dialog opens: it is built once,
+    // and a terminal that has just found its time server should say so.
+    void showEvent(QShowEvent* event) override;
+
 private:
+    void showClock();
+
+    SystemController* m_sys = nullptr;
+    QLabel* m_clock = nullptr;
     QLabel* m_head;
     QHBoxLayout* m_buttonRow;
     QPushButton* m_resetBtn;
