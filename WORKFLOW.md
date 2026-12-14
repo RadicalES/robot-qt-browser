@@ -114,13 +114,17 @@ Add a `debian/changelog` entry for the version in the same commit — it is what
 
 ### 5. Publish the package to the CDN
 
-From `main`, with the release tagged — the catalogue entry first, because the
-package repository refuses to publish a pool its catalogue does not match:
+From `main`, with the release tagged:
 
 ```sh
-./scripts/publish-product.sh          # the catalogue entry; --dry-run to preview
-./scripts/publish-deb.sh              # every package of the release; --dry-run
+./scripts/publish-deb.sh              # --dry-run to preview
 ```
+
+One command, because the order matters and is easy to get wrong by hand: the
+package repository refuses a pool whose product catalogue does not match it, and
+the catalogue entry's own check refuses downloads that are not in the pool yet.
+`publish-deb.sh` copies the packages, writes the catalogue entry
+(`publish-product.sh`, from `product/version.json`), then publishes once.
 
 A release is four packages, each built against its own distro's Qt and
 carrying that suite in its version:
@@ -321,5 +325,5 @@ For first-time terminal setup, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and
 | Promote to main | `git checkout main && git merge beta && git push origin main` |
 | Release (from main) | `./release.sh && ./push-release.sh` |
 | Release dry run | `./release.sh --dry-run` |
-| Publish to CDN (from main) | `./scripts/publish-product.sh && ./scripts/publish-deb.sh` |
+| Publish to CDN (from main) | `./scripts/publish-deb.sh` |
 | Install on terminal | `sudo apt-get update && sudo apt-get install robot-browser` |

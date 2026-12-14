@@ -16,7 +16,9 @@
 # copied together and published once: the repository checks the product
 # catalogue against the pool before it publishes anything, and a catalogue
 # that offers a noble download while only the arm64 file is in the pool is
-# refused - so publishing one target at a time cannot work.
+# refused - so publishing one target at a time cannot work. The catalogue
+# entry (scripts/publish-product.sh) is written here too, between the copy
+# and the publish: the only point at which it and the pool agree.
 #
 # Usage:
 #   ./scripts/publish-deb.sh                  # every release target
@@ -153,6 +155,19 @@ for target in $TARGETS; do
         echo "Copied:  $(basename "$deb")"
     fi
 done
+
+# The catalogue entry for this release, written once the files it offers are
+# in the pool. Not before: its own check would find the downloads missing.
+# And not after: the repository refuses to publish a pool whose catalogue
+# still names the previous version. Here, between the two, both hold.
+echo ""
+if [ "$DRY_RUN" = true ]; then
+    "${PROJECT_DIR}/scripts/publish-product.sh" --repo "$PACKAGE_REPO" --dry-run
+else
+    # Its closing "Staged. Publish it with sync-to-r2.sh" is for running it on
+    # its own; here publish.sh below does that.
+    "${PROJECT_DIR}/scripts/publish-product.sh" --repo "$PACKAGE_REPO"
+fi
 
 echo ""
 cd "$PACKAGE_REPO"
