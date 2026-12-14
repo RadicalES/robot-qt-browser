@@ -114,15 +114,38 @@ Add a `debian/changelog` entry for the version in the same commit — it is what
 
 ### 5. Publish the package to the CDN
 
-From `main`, with the release tagged:
+From `main`, with the release tagged — the catalogue entry first, because the
+package repository refuses to publish a pool its catalogue does not match:
 
 ```sh
-./scripts/publish-deb.sh arm64        # --dry-run to preview
+./scripts/publish-product.sh          # the catalogue entry; --dry-run to preview
+./scripts/publish-deb.sh              # every package of the release; --dry-run
 ```
 
-That builds the package if needed, copies it into the package repository's
-pool, removes the version it replaces, and hands off to that repository to
-regenerate the signed metadata, sync to R2 and verify. Everything downstream of
+A release is four packages, each built against its own distro's Qt and
+carrying that suite in its version:
+
+| Target | For | Package |
+|---|---|---|
+| `arm64` | T4xx terminals | `robot-browser_<v>-1~bookworm_arm64.deb` |
+| `bookworm` | Debian 12 amd64, ITPC-200 | `robot-browser_<v>-1~bookworm_amd64.deb` |
+| `ubuntu-24.04` | Ubuntu 24.04 LTS | `robot-browser_<v>-1~noble_amd64.deb` |
+| `ubuntu-26.04` | Ubuntu 26.04 LTS | `robot-browser_<v>-1~resolute_amd64.deb` |
+
+The package repository indexes a `~<suite>` build into that suite only, so a
+Debian terminal is never offered the Ubuntu build that sorts above it.
+`publish-deb.sh` builds any that are missing, copies them all into the pool —
+older versions are kept, for the download portal — and hands off to that
+repository once to regenerate the signed metadata, sync to R2 and verify.
+Naming targets (`publish-deb.sh arm64 bookworm`) publishes only those; the
+catalogue still offers all four, so that only works once the others are in the
+pool.
+
+Before a release, install each desktop package in its bare distro:
+`./docker/run-desktop.sh ubuntu-24.04 --check` (and `ubuntu-26.04`,
+`bookworm`). It is where a dependency that differs by release shows up — Qt 6.8
+and later split the SVG plugins into `qt6-svg-plugins`, and without them every
+toolbar icon is blank. Everything downstream of
 the pool belongs to the package repository, so nothing here touches rclone.
 
 It refuses to publish from `dev` or `beta`, with an unclean tree, or for an
@@ -213,11 +236,14 @@ on the `webkit` branch.
 ## Debian Packaging
 
 ```sh
-./scripts/build-deb.sh arm64    # CM4 / Pi 5 — Docker cross-compile, then package
-./scripts/build-deb.sh amd64    # local build, then package
+./scripts/build-deb.sh arm64          # CM4 / Pi 5 — Docker cross-compile, then package
+./scripts/build-deb.sh bookworm       # Debian 12 amd64, in its own container
+./scripts/build-deb.sh ubuntu-24.04   # Ubuntu 24.04 amd64, likewise
+./scripts/build-deb.sh ubuntu-26.04   # Ubuntu 26.04 amd64, likewise
+./scripts/build-deb.sh amd64          # this machine's Qt — development only
 ```
 
-Output: `build-deb/robot-browser_<version>-1_<arch>.deb`
+Output: `build-deb/robot-browser_<version>-1~<suite>_<arch>.deb`
 
 ### Package contents
 
@@ -295,5 +321,5 @@ For first-time terminal setup, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and
 | Promote to main | `git checkout main && git merge beta && git push origin main` |
 | Release (from main) | `./release.sh && ./push-release.sh` |
 | Release dry run | `./release.sh --dry-run` |
-| Publish to CDN (from main) | `./scripts/publish-deb.sh arm64` |
+| Publish to CDN (from main) | `./scripts/publish-product.sh && ./scripts/publish-deb.sh` |
 | Install on terminal | `sudo apt-get update && sudo apt-get install robot-browser` |

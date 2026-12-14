@@ -81,23 +81,39 @@ entry = load(os.path.join(project, "product", "version.json"))
 entry["version"] = version
 entry["released"] = datetime.date.today().isoformat()
 entry["status"] = "stable"
+# The packages this release ships - the same list as RELEASE_TARGETS in
+# publish-deb.sh, which copies them into the pool. Each suite is its codename,
+# so on any of these systems `lsb_release -cs` names the right build.
+RELEASED = [
+    # (suite, architecture, the OS it is for)
+    ("bookworm", "arm64", "Debian 12 (bookworm)"),
+    ("bookworm", "amd64", "Debian 12 (bookworm)"),
+    ("noble",    "amd64", "Ubuntu 24.04 LTS (noble)"),
+    ("resolute", "amd64", "Ubuntu 26.04 LTS (resolute)"),
+]
+
 entry["install"] = {
     "method": "apt",
     "package": "robot-browser",
     "command": "sudo apt-get install robot-browser",
     "repository": "https://cdn.radsys.io/debian",
-    "pinned": f"sudo apt-get install robot-browser={version}-1~bookworm",
+    "pinned": f"sudo apt-get install robot-browser={version}-1~$(lsb_release -cs)",
 }
 entry["downloads"] = [
     {
         "kind": "deb",
-        "suite": "bookworm",
+        "suite": suite,
         "architecture": arch,
         "url": "https://cdn.radsys.io/debian/pool/main/"
-               f"{arch}/robot-browser_{version}-1~bookworm_{arch}.deb",
+               f"{arch}/robot-browser_{version}-1~{suite}_{arch}.deb",
     }
-    for arch in ("arm64", "amd64")
+    for suite, arch, _ in RELEASED
 ]
+# Derived from what is shipped, so the page can never name an OS with no
+# download, or miss one that has.
+entry["os"] = list(dict.fromkeys(name for _, _, name in RELEASED))
+entry["architectures"] = list(dict.fromkeys(arch for _, arch, _ in RELEASED))
+
 write(os.path.join(product_dir, version, "manifest.json"), entry)
 
 # --- the product, rebuilt from the versions that exist ----------------------

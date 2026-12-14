@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Kiosk-style browser application for embedded Linux (Raspberry Pi CM4, Pi 5). Displays two web pages (a remote transaction URL and a local web UI) with minimal desktop functions: WiFi and LAN setup, SCADA server status, reboot, system info. Built with Qt 6.4.2, a pure Qt Widgets UI, and QtWebEngine (Chromium 102). Targets Debian 12 (Bookworm) arm64.
+Kiosk-style browser application for embedded Linux (Raspberry Pi CM4, Pi 5). Displays two web pages (a remote transaction URL and a local web UI) with minimal desktop functions: WiFi and LAN setup, SCADA server status, reboot, system info. Built with Qt 6.4.2, a pure Qt Widgets UI, and QtWebEngine (Chromium 102). Targets Debian 12 (Bookworm) arm64 on the terminals; also packaged for Debian 12 and Ubuntu 24.04 / 26.04 amd64.
 
 Development, release and publishing workflow: [WORKFLOW.md](WORKFLOW.md).
 
@@ -35,7 +35,7 @@ cross-build the 2.x line used cannot work.
 
 ```sh
 ./docker/build-cm4.sh                # arm64 → build-cm4/
-./scripts/build-deb.sh arm64|amd64   # → build-deb/
+./scripts/build-deb.sh arm64|bookworm|ubuntu-24.04|ubuntu-26.04   # → build-deb/
 cmake -B build-amd64 src && cmake --build build-amd64 -j$(nproc)   # local
 ```
 

@@ -1,8 +1,8 @@
 #!/bin/bash
 #
-# publish-deb.sh - put a built package into the CDN's pool and publish it.
+# publish-deb.sh - put a release's packages into the CDN's pool and publish them.
 #
-# This project's side of publishing is only ever "copy the .deb into the pool
+# This project's side of publishing is only ever "copy the .debs into the pool
 # and ask the package repository to publish". Metadata, signing and the R2
 # sync belong to that repository, so they live there and are called, not
 # reimplemented here.
@@ -11,9 +11,27 @@
 # anywhere but the release branch. Test builds go onto a device by hand — see
 # WORKFLOW.md, "Manual install".
 #
+# A release is several packages, one per target, each built against its own
+# distro's Qt and carrying that suite in its version (3.7.1-1~noble). They are
+# copied together and published once: the repository checks the product
+# catalogue against the pool before it publishes anything, and a catalogue
+# that offers a noble download while only the arm64 file is in the pool is
+# refused - so publishing one target at a time cannot work.
+#
 # Usage:
-#   ./scripts/publish-deb.sh [arm64|amd64]     # default arm64
+#   ./scripts/publish-deb.sh                  # every release target
+#   ./scripts/publish-deb.sh arm64 bookworm   # only these
 #   ./scripts/publish-deb.sh --dry-run
+#
+# Targets are build-deb.sh's:
+#   arm64          T4xx terminals            robot-browser_<v>-1~bookworm_arm64.deb
+#   bookworm       Debian 12 amd64, ITPC-200 robot-browser_<v>-1~bookworm_amd64.deb
+#   ubuntu-24.04   Ubuntu 24.04 amd64        robot-browser_<v>-1~noble_amd64.deb
+#   ubuntu-26.04   Ubuntu 26.04 amd64        robot-browser_<v>-1~resolute_amd64.deb
+#   trixie         Debian 13 amd64           not released yet; only when named
+# "amd64" still means bookworm amd64, as it did before Ubuntu was published.
+#
+# A target whose package is not built yet is built first, from this tree.
 #
 # Environment:
 #   PACKAGE_REPO   path to the package repository checkout
@@ -27,29 +45,49 @@ PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PACKAGE_REPO="${PACKAGE_REPO:-/home/janz/data/package-repository}"
 PACKAGE="robot-browser"
 
-ARCH="arm64"
+# What a release ships, and what scripts/publish-product.sh offers for download.
+RELEASE_TARGETS="arm64 bookworm ubuntu-24.04 ubuntu-26.04"
+
+TARGETS=""
 DRY_RUN=false
 for arg in "$@"; do
     case "$arg" in
-        arm64|amd64) ARCH="$arg" ;;
+        arm64|bookworm|trixie|ubuntu-24.04|ubuntu-26.04) TARGETS="$TARGETS $arg" ;;
+        amd64)       TARGETS="$TARGETS bookworm" ;;
         --dry-run)   DRY_RUN=true ;;
-        -h|--help)   sed -n '3,20p' "${BASH_SOURCE[0]}" | sed 's/^# \?//'; exit 0 ;;
+        -h|--help)   sed -n '3,39p' "${BASH_SOURCE[0]}" | sed 's/^# \?//'; exit 0 ;;
         *)           echo "ERROR: unknown option '$arg'"; exit 1 ;;
     esac
 done
+TARGETS="${TARGETS:-$RELEASE_TARGETS}"
+
+# The suite and architecture a target's package is built for. The suite is the
+# codename the build container reports, so it is the same list build-deb.sh
+# produces; a mismatch shows up as "not built" rather than a wrong file.
+suite_of() {
+    case "$1" in
+        arm64|bookworm) echo "bookworm" ;;
+        trixie)         echo "trixie" ;;
+        ubuntu-24.04)   echo "noble" ;;
+        ubuntu-26.04)   echo "resolute" ;;
+    esac
+}
+arch_of() {
+    case "$1" in
+        arm64) echo "arm64" ;;
+        *)     echo "amd64" ;;
+    esac
+}
+deb_of() {
+    echo "${PROJECT_DIR}/build-deb/${PACKAGE}_${VERSION}-1~$(suite_of "$1")_$(arch_of "$1").deb"
+}
 
 VERSION=$(tr -d '[:space:]' < "${PROJECT_DIR}/VERSION")
 BRANCH=$(git -C "$PROJECT_DIR" rev-parse --abbrev-ref HEAD)
-# The package version carries the suite it was built for — 3.4.0-1~bookworm —
-# because a build made against one distro's Qt does not run on another's. The
-# exact suffix comes from the build, so it is matched rather than assumed.
-DEB=$(ls -1 "${PROJECT_DIR}/build-deb/${PACKAGE}_${VERSION}-1"*"_${ARCH}.deb" 2>/dev/null | head -1)
-[ -n "$DEB" ] || DEB="${PROJECT_DIR}/build-deb/${PACKAGE}_${VERSION}-1_${ARCH}.deb"
-POOL="${PACKAGE_REPO}/debian/pool/main/${ARCH}"
 
-echo "Package:  ${PACKAGE} ${VERSION}-1 (${ARCH})"
+echo "Package:  ${PACKAGE} ${VERSION}-1"
+echo "Targets: ${TARGETS}"
 echo "Branch:   ${BRANCH}"
-echo "Pool:     ${POOL}"
 echo ""
 
 # --- Checks -----------------------------------------------------------------
@@ -73,59 +111,52 @@ if ! git -C "$PROJECT_DIR" tag -l | grep -qx "v${VERSION}"; then
     exit 1
 fi
 
-if [ ! -d "$POOL" ]; then
-    echo "ERROR: pool directory not found: ${POOL}"
-    echo "Set PACKAGE_REPO to the package repository checkout."
-    exit 1
-fi
-
-if [ ! -f "$DEB" ]; then
-    echo "Package not built yet — building."
-    "${PROJECT_DIR}/scripts/build-deb.sh" "$ARCH"
-    DEB=$(ls -1 "${PROJECT_DIR}/build-deb/${PACKAGE}_${VERSION}-1"*"_${ARCH}.deb" 2>/dev/null | head -1)
-    if [ -z "$DEB" ]; then
-        echo "ERROR: no package built for ${ARCH} at version ${VERSION}"
+for target in $TARGETS; do
+    pool="${PACKAGE_REPO}/debian/pool/main/$(arch_of "$target")"
+    if [ ! -d "$pool" ]; then
+        echo "ERROR: pool directory not found: ${pool}"
+        echo "Set PACKAGE_REPO to the package repository checkout."
         exit 1
     fi
-fi
+done
 
-echo "Package file: $(basename "$DEB")"
+for target in $TARGETS; do
+    deb="$(deb_of "$target")"
+    if [ ! -f "$deb" ]; then
+        if [ "$DRY_RUN" = true ]; then
+            echo "[DRY RUN] Would build:  $(basename "$deb")"
+            continue
+        fi
+        echo "Package for ${target} not built yet — building."
+        "${PROJECT_DIR}/scripts/build-deb.sh" "$target"
+        if [ ! -f "$deb" ]; then
+            echo "ERROR: building ${target} did not produce $(basename "$deb")"
+            exit 1
+        fi
+    fi
+done
 
 # --- Publish ----------------------------------------------------------------
 
-# Older versions of this package in the pool.
-#
-# KEPT, not removed. The download portal offers several versions of a product
-# deliberately - a site running last season's terminals needs the build that
-# matches them - and a product manifest listing a version whose file has been
-# deleted is a broken download on a customer-facing page. apt still offers the
-# newest; the older files simply stay downloadable.
-#
-# Excluded by the file's REAL name, not a rebuilt one. It used to exclude
-# "${PACKAGE}_${VERSION}-1_${ARCH}.deb", which never matches anything: a
-# package version carries the suite it was built for, so the file is
-# robot-browser_3.6.2-1~bookworm_arm64.deb. Nothing was excluded, and because
-# this list is taken BEFORE the copy, a re-run of a failed publish found its
-# own file already in the pool and deleted it immediately after copying it -
-# leaving the repository with no package at all.
-OLD=$(find "$POOL" -maxdepth 1 -name "${PACKAGE}_*_${ARCH}.deb" \
-        ! -name "$(basename "$DEB")")
-
-if [ "$DRY_RUN" = true ]; then
-    echo "[DRY RUN] Would copy:   $(basename "$DEB") -> ${POOL}/"
-    [ -n "$OLD" ] && echo "$OLD" | while read -r f; do
-        echo "[DRY RUN] Would remove: $(basename "$f")"
-    done
-    echo ""
-    cd "$PACKAGE_REPO" && exec ./scripts/publish.sh --dry-run
-fi
-
-cp "$DEB" "${POOL}/"
-echo "Copied:  $(basename "$DEB")"
-[ -n "$OLD" ] && echo "$OLD" | while read -r f; do
-    echo "Kept:    $(basename "$f")"
+# Older versions of this package in the pool are KEPT, not removed. The
+# download portal offers several versions of a product deliberately - a site
+# running last season's terminals needs the build that matches them - and a
+# product manifest listing a version whose file has been deleted is a broken
+# download on a customer-facing page. apt still offers each suite its newest.
+for target in $TARGETS; do
+    deb="$(deb_of "$target")"
+    pool="${PACKAGE_REPO}/debian/pool/main/$(arch_of "$target")"
+    if [ "$DRY_RUN" = true ]; then
+        [ -f "$deb" ] && echo "[DRY RUN] Would copy:   $(basename "$deb") -> ${pool}/"
+    else
+        cp "$deb" "${pool}/"
+        echo "Copied:  $(basename "$deb")"
+    fi
 done
 
 echo ""
 cd "$PACKAGE_REPO"
-./scripts/publish.sh
+if [ "$DRY_RUN" = true ]; then
+    exec ./scripts/publish.sh --dry-run
+fi
+exec ./scripts/publish.sh

@@ -86,6 +86,16 @@ if [ -n "$SUITE" ] && [ "$SUITE" != "unknown" ]; then
     PKG_FULL="${PKG_NAME}_${PKG_VERSION}-${PKG_REVISION}"
 fi
 
+# Dependencies that differ by release. From Qt 6.8 (trixie, Ubuntu 26.04) the
+# SVG image and icon plugins moved out of libqt6svg6 into qt6-svg-plugins.
+# Without them every toolbar icon - the padlock included - draws as nothing,
+# and nothing fails: Qt only logs "Unsupported image format". bookworm and
+# Ubuntu 24.04 (Qt 6.4) have no such package, so it cannot be listed for all.
+EXTRA_DEPENDS=""
+case "$SUITE" in
+    trixie|resolute) EXTRA_DEPENDS=", qt6-svg-plugins" ;;
+esac
+
 if [ ! -f "$BINARY" ]; then
     echo "ERROR: Binary not found at $BINARY"
     exit 1
@@ -177,7 +187,7 @@ Version: ${PKG_VERSION}-${PKG_REVISION}
 Architecture: ${ARCH}
 Maintainer: Radical Electronic Systems <info@radicalsystems.co.za>
 Installed-Size: ${INSTALLED_SIZE}
-Depends: libqt6core6, libqt6gui6, libqt6widgets6, libqt6network6, libqt6dbus6, libqt6websockets6, libqt6svg6, libqt6webenginewidgets6, libqt6quickwidgets6, libqt6qml6, libqt6quick6, qt6-virtualkeyboard-plugin, qml6-module-qtquick-virtualkeyboard, qml6-module-qtqml-workerscript, qml6-module-qt-labs-folderlistmodel, qml6-module-qtquick-layouts, qml6-module-qtquick-window, qml6-module-qtquick-controls, qml6-module-qtquick-templates, network-manager, libnss3-tools
+Depends: libqt6core6, libqt6gui6, libqt6widgets6, libqt6network6, libqt6dbus6, libqt6websockets6, libqt6svg6, libqt6webenginewidgets6, libqt6quickwidgets6, libqt6qml6, libqt6quick6, qt6-virtualkeyboard-plugin, qml6-module-qtquick-virtualkeyboard, qml6-module-qtqml-workerscript, qml6-module-qt-labs-folderlistmodel, qml6-module-qtquick-layouts, qml6-module-qtquick-window, qml6-module-qtquick-controls, qml6-module-qtquick-templates, network-manager, libnss3-tools${EXTRA_DEPENDS}
 Section: misc
 Priority: optional
 Description: Kiosk browser for industrial terminals

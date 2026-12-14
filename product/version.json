@@ -13,13 +13,6 @@
     "Worker sign-on is HTTPS only, trusting only the built-in RadSys root",
     "The Home button and the keyboard's automatic popup can each be switched off per terminal"
   ],
-  "os": [
-    "Debian 12 (bookworm)"
-  ],
-  "architectures": [
-    "arm64",
-    "amd64"
-  ],
   "products": [
     "Robot-T430",
     "Robot-T431",
