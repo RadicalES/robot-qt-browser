@@ -4,6 +4,31 @@ All notable changes to robot-browser are documented in this file.
 
 ---
 
+## [3.7.3] - 2026-12-14
+
+### Added
+
+- **A page blocked for its certificate says so (#22).** In place of
+  Chromium's error page: "Page blocked", why in one line (the line the
+  padlock gives), the server it refused, and "Tell your supervisor", with
+  Details and Try again. Only for the page itself; a page served by the
+  terminal is never covered.
+- **Info shows the clock's state (#22).** The time and whether it is
+  synchronised, the time server is off, or the clock was never set - the last
+  in red, since no secure page can load until it is.
+- **Packages for Ubuntu 24.04 and 26.04 amd64 (#7, #24)**, alongside Debian 12
+  arm64 and amd64. Each is built against its own release's Qt and carries its
+  suite in the version (`3.7.3-1~noble`), so apt offers each system only its
+  own build. On Qt 6.8 and later the package depends on `qt6-svg-plugins`,
+  without which every icon is blank.
+
+### Changed
+
+- **One command publishes a release.** `scripts/publish-deb.sh` builds what
+  is missing, copies all four packages, writes the catalogue entry and
+  publishes.
+
+
 ## [3.6.20] - 2026-11-29
 
 ### Added

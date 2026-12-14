@@ -8,10 +8,10 @@
     "Mark a terminal secure on the server and it asks who is there before showing anything. A worker presents a card, scans a badge or keys their code; the terminal checks with the server, opens their session, and closes it the moment the terminal is left alone. Signing off is not something anyone has to remember."
   ],
   "highlights": [
+    "A page whose certificate is rejected says so plainly: blocked, why, and who to tell",
     "A padlock at the left of the toolbar shows whether the page came over HTTPS; tap it for the server's certificate, or for why it was rejected",
-    "The web view trusts your RadSys server and any certificates the SCADA client delivers, with no change to the system store",
-    "Worker sign-on is HTTPS only, trusting only the built-in RadSys root",
-    "The Home button and the keyboard's automatic popup can each be switched off per terminal"
+    "Info shows whether the terminal's clock is synchronised, since a wrong clock blocks every secure page",
+    "Now packaged for Ubuntu 24.04 and 26.04 as well as Debian 12"
   ],
   "products": [
     "Robot-T430",

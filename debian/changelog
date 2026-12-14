@@ -1,3 +1,14 @@
+robot-browser (3.7.3-1) bookworm; urgency=medium
+
+  * A page whose certificate was rejected is covered by "Page blocked": why,
+    the server, who to tell, and Details / Try again (#22).
+  * Info shows whether the clock is synchronised, its time server is off, or
+    it was never set (#22).
+  * Packaged for Ubuntu 24.04 and 26.04 amd64 as well (#7, #24). Qt 6.8 and
+    later need qt6-svg-plugins, now a dependency there.
+
+ -- Jan Zwiegers <jan@radsys.io>  Mon, 14 Dec 2026 12:00:00 +0200
+
 robot-browser (3.6.20-1) bookworm; urgency=medium
 
   * Padlock at the left of the bar: green for a verified https page, grey for
