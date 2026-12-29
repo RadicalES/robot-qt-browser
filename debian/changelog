@@ -1,3 +1,14 @@
+robot-browser (3.7.4-1) bookworm; urgency=medium
+
+  * The debug server no longer listens on every terminal. It ignored its off
+    switch and served the pages' console output and alerts to the network on
+    port 8001. It is now off unless WB_DEBUG=on (#25).
+  * WB_DEBUG_PORT sets its port (7070). WB_DEBUG_HOST=foreign lets other
+    machines connect; the default, local, does not. Connections from a web
+    page are refused.
+
+ -- Jan Zwiegers <jan@radsys.io>  Tue, 29 Dec 2026 12:00:00 +0200
+
 robot-browser (3.7.3-1) bookworm; urgency=medium
 
   * A page whose certificate was rejected is covered by "Page blocked": why,

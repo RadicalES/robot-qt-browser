@@ -11,7 +11,7 @@ class WebsockServer : public QObject
     Q_OBJECT
 
 public:
-    WebsockServer(quint16 port, bool debug, QObject *parent = nullptr);
+    WebsockServer(quint16 port, bool debug, bool foreign, QObject *parent = nullptr);
     ~WebsockServer();
     void sendWSMessage(QString message);
 

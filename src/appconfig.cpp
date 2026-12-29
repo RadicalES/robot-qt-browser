@@ -26,6 +26,35 @@ bool AppConfig::parseAvailability(const QString& text, Availability* out)
     return false;
 }
 
+void AppConfig::setDebug(const QString& value)
+{
+    Availability parsed;
+    if (parseAvailability(value, &parsed) && parsed != Auto)
+        m_debug = parsed == On;
+    else
+        qWarning() << "AppConfig: debug wants on or off:" << value;
+}
+
+void AppConfig::setDebugPort(const QString& value)
+{
+    bool ok = false;
+    const int port = value.toInt(&ok);
+    if (ok && port >= kMinDebugPort && port <= kMaxDebugPort)
+        m_debugPort = quint16(port);
+    else
+        qWarning("AppConfig: ignoring debug port %s; wanted a number between %d and %d",
+                 qPrintable(value), kMinDebugPort, kMaxDebugPort);
+}
+
+void AppConfig::setDebugHost(const QString& value)
+{
+    const QString host = value.trimmed().toLower();
+    if (host == "foreign" || host == "local")
+        m_debugForeign = host == "foreign";
+    else
+        qWarning() << "AppConfig: debug host wants local or foreign:" << value;
+}
+
 QString AppConfig::describe(Availability value)
 {
     switch (value) {
@@ -93,6 +122,19 @@ void AppConfig::loadFile(const QString& path)
                 m_keyboardPopupOff = true;
             else if (value.compare("on", Qt::CaseInsensitive) != 0 && !value.isEmpty())
                 qWarning() << "AppConfig: WB_KEYBOARD_POPUP wants on or off:" << value;
+            continue;
+        }
+
+        if (key == "WB_DEBUG") {
+            setDebug(value);
+            continue;
+        }
+        if (key == "WB_DEBUG_PORT") {
+            setDebugPort(value);
+            continue;
+        }
+        if (key == "WB_DEBUG_HOST") {
+            setDebugHost(value);
             continue;
         }
 
@@ -175,6 +217,21 @@ void AppConfig::applyArgument(const QString& argument)
             m_keyboardPopupOff = true;
         else
             qWarning() << "AppConfig: --keyboard-popup only takes off:" << argument;
+        return;
+    }
+
+    if (name == "--debug") {
+        setDebug(parts.at(1));
+        return;
+    }
+
+    if (name == "--debug-port") {
+        setDebugPort(parts.at(1));
+        return;
+    }
+
+    if (name == "--debug-host") {
+        setDebugHost(parts.at(1));
         return;
     }
 

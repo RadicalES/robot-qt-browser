@@ -85,6 +85,18 @@ public:
     // itself. WB_KEYBOARD_POPUP=off or --keyboard-popup=off: only the
     // Keyboard button does. Like the local page, off anywhere wins.
     bool keyboardPopup() const { return !m_keyboardPopupOff; }
+
+    // The debug server: the pages' console output and alerts.
+    // Off unless asked for: WB_DEBUG / --debug. WB_DEBUG_PORT / --debug-port
+    // and WB_DEBUG_HOST / --debug-host say where; neither turns it on.
+    bool debugEnabled() const { return m_debug; }
+    quint16 debugPort() const { return m_debugPort; }
+    // Foreign: other machines may connect. local|foreign, as wsRobot has it.
+    bool debugForeign() const { return m_debugForeign; }
+    static constexpr quint16 kDefaultDebugPort = 7070;
+    static constexpr int kMinDebugPort = 1024;   // below this needs root
+    static constexpr int kMaxDebugPort = 65535;
+
     void disableLocal() { m_localDisabled = true; }
     static bool isOff(const QString& value) { return value.trimmed().compare("off", Qt::CaseInsensitive) == 0; }
 
@@ -104,11 +116,17 @@ public:
 
 private:
     static bool parseAvailability(const QString& text, Availability* out);
+    void setDebug(const QString& value);
+    void setDebugPort(const QString& value);
+    void setDebugHost(const QString& value);
 
     bool m_remoteUrlSet = false;
     bool m_localUrlSet = false;
     bool m_localDisabled = false;
     bool m_keyboardPopupOff = false;
+    bool m_debug = false;
+    bool m_debugForeign = false;
+    quint16 m_debugPort = kDefaultDebugPort;
     Availability m_wifi;
     Availability m_lan;
     QString m_profileName;

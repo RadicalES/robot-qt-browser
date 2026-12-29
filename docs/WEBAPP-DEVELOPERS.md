@@ -135,8 +135,23 @@ indicator is present and grey, because your PC is not a provisioned terminal.
 
 ## Debugging
 
-The browser forwards JavaScript console output to a WebSocket server on port
-7070, which is also how the terminals are debugged in the field.
+The browser can forward JavaScript console output and `alert()` text to a
+WebSocket. It is off by default. On your PC, start the browser with `--debug=on`
+and connect a command-line client:
+
+```sh
+robot-browser --profile=t430 --debug=on <remote_url>
+wscat -c ws://localhost:7070
+```
+
+On a terminal, set `WB_DEBUG=on` in `/etc/robot-browser/browser.config` and
+restart the browser. To connect from your PC, also set `WB_DEBUG_HOST=foreign` and
+use `wscat -c ws://<terminal>:7070`. There is no password, so anyone on that
+network can read the console: turn it off when you are done. With the default,
+`local`, go through SSH: `ssh -L 7070:localhost:7070 robot@<terminal>`, then
+`wscat` as above. `WB_DEBUG_PORT` (or `--debug-port`) changes the port.
+
+Connections from a web page are refused; use a command-line client.
 
 ## Reporting problems
 

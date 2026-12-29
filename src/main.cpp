@@ -97,7 +97,8 @@ static int runBrowser(int& argc, char** argv)
     //
     //   robot-browser [--profile=kiosk|t430|t440|desktop] [--config=PATH]
     //                 [--wifi=auto|on|off] [--lan=...] [--local=off]
-    //                 [--keyboard-popup=off]
+    //                 [--keyboard-popup=off] [--debug=on] [--debug-port=7070]
+    //                 [--debug-host=foreign]
     //                 [--windowed[=WxH]] [--no-toolbar] [remote_url] [local_url]
     AppConfig config;
     QStringList positional;
@@ -327,8 +328,10 @@ static int runBrowser(int& argc, char** argv)
     QObject::connect(UnixSignalNotifier::instance(), SIGNAL(unixSignal(int)),
                      &app, SLOT(quit()));
 
-    // Debug WebSocket server
-    WebsockServer debugSvr(7070, false, &app);
+    // Debug WebSocket server. Listens only when WB_DEBUG=on, and beyond
+    // loopback only when WB_DEBUG_HOST=foreign.
+    WebsockServer debugSvr(config.debugPort(), config.debugEnabled(),
+                           config.debugForeign(), &app);
 
     // C++ backend controllers
     NetworkController networkController(config.wifi() != AppConfig::Off,

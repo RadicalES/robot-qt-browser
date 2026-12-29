@@ -57,7 +57,7 @@ src/main.cpp
 │   ├── WebPageController  — loadLocal(), loadRemote(), reload(), goBack()
 │   ├── NetworkController  — WiFi and LAN via NetworkManager D-Bus
 │   ├── SystemController   — reboot(), resetDefaults(), systemInfo()
-│   └── WebsockServer      — debug WebSocket server (port 7070)
+│   └── WebsockServer      — debug WebSocket server; off unless WB_DEBUG=on, loopback unless WB_DEBUG_HOST=foreign
 │
 └── Widgets (src/)
     ├── digitalclock.h        — header-only QLabel clock
@@ -96,6 +96,9 @@ src/main.cpp
 WB_REMOTE_URL=...     # [Remote] button and the landing page
 WB_LOCAL_URL=...      # [Home] button — the local web UI; off removes the button (beats the launcher's argument)
 WB_KEYBOARD_POPUP=on  # off: a field on the page doesn't raise the keyboard; the Keyboard button does
+WB_DEBUG=off          # on: console output and alerts over a WebSocket
+WB_DEBUG_PORT=7070    # 1024-65535; does not turn debugging on by itself
+WB_DEBUG_HOST=local   # foreign: other machines may connect, no password
 NETWORK_WIFI=on       # auto | on | off
 NETWORK_LAN=off       # auto | on | off
 ```
